@@ -1,0 +1,37 @@
+name: ROS 2 Jazzy
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add ROS 2 apt repository
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            python3-colcon-common-extensions \
+            ros-jazzy-ur-description \
+            ros-jazzy-xacro \
+            ros-jazzy-robot-state-publisher \
+            ros-jazzy-joint-state-publisher \
+            ros-jazzy-foxglove-bridge
+
+      - name: Build
+        run: |
+          mkdir -p ~/ros2_ws/src
+          cp -r "$GITHUB_WORKSPACE" ~/ros2_ws/src/ur10_foxglove_demo
+          cd ~/ros2_ws
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-select ur10_foxglove_demo
